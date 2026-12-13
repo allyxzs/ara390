@@ -1,0 +1,27 @@
+#!/bin/sh
+# Lancador do ARA 390 - Valores extremos em Eiffel.
+# Localiza o Liberty Eiffel: $SE_BIN, ~/eiffel-ara390/bell/target/bin/se
+# ou "se" no PATH. Na primeira chamada compila src/ara390.e para
+# build/ara390 (se compile -boost -no_gc); depois executa o binario.
+set -eu
+DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+if [ ! -x "$DIR/build/ara390" ]; then
+    if [ -n "${SE_BIN:-}" ]; then
+        SE=$SE_BIN
+    elif [ -n "${HOME:-}" ] && [ -x "$HOME/eiffel-ara390/bell/target/bin/se" ]; then
+        SE=$HOME/eiffel-ara390/bell/target/bin/se
+    elif [ -x /home/hatch/eiffel-ara390/bell/target/bin/se ]; then
+        SE=/home/hatch/eiffel-ara390/bell/target/bin/se
+    elif command -v se >/dev/null 2>&1; then
+        SE=se
+    else
+        echo "Erro: Liberty Eiffel (se) nao encontrado." >&2
+        echo "Rode: sh tools/bootstrap_eiffel.sh  (baixa e compila o Liberty Eiffel Bell)" >&2
+        echo "ou aponte SE_BIN para o executavel se." >&2
+        exit 1
+    fi
+    mkdir -p "$DIR/build"
+    cp "$DIR/src/ara390.e" "$DIR/build/ara390.e"
+    (cd "$DIR/build" && "$SE" compile -boost -no_gc -o ara390 ARA390 make)
+fi
+exec "$DIR/build/ara390" "$@"
